@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Familia Aima Lupa | Navidad 3D</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ overflow:hidden;
+ background:#071b16;
+ color:white;
+ font-family:Georgia,serif;
+ touch-action:none;
+}
+#scene{position:fixed;inset:0}
+canvas{width:100%;height:100%;display:block}
+
+header{
+ position:fixed;
+ top:15px;
+ width:100%;
+ text-align:center;
+ pointer-events:none;
+ z-index:2;
+}
+header small{
+ color:#e8c979;
+ letter-spacing:4px;
+}
+h1{
+ font-size:clamp(25px,6vw,45px);
+ font-weight:normal;
+ color:#fff0c9;
+ margin:10px;
+}
+header p{font-size:12px;color:#ddd}
+
+.hint{
+ position:fixed;
+ bottom:20px;
+ left:50%;
+ transform:translateX(-50%);
+ width:max-content;
+ max-width:90%;
+ padding:12px 16px;
+ border:1px solid #d8bd70;
+ border-radius:30px;
+ background:#071b16dd;
+ color:#f5dfaa;
+ font:11px Arial;
+ text-align:center;
+ z-index:3;
+}
+
+#card{
+ position:fixed;
+ top:50%;
+ left:50%;
+ transform:translate(-50%,-50%) scale(.9);
+ width: min(350px,90%);
+ padding:30px 23px;
+ background:linear-gradient(145deg,#194832,#071b16);
+ border:1px solid #e5c477;
+ border-radius:20px;
+ text-align:center;
+ box-shadow:0 15px 60px #000;
+ opacity:0;
+ visibility:hidden;
+ transition:.3s;
+ z-index:5;
+ touch-action:pan-y;
+}
+#card.show{
+ opacity:1;
+ visibility:visible;
+ transform:translate(-50%,-50%) scale(1);
+}
+#card h2{color:#f5d78b;font-size:27px;font-weight:normal}
+#card p{font-size:16px;line-height:1.7}
+#close{
+ position:absolute;
+ right:12px;
+ top:8px;
+ background:none;
+ border:0;
+ color:white;
+ font-size:26px;
+}
+#card small{color:#d9c48d;letter-spacing:2px}
+
+#start{
+ position:fixed;
+ inset:0;
+ z-index:10;
+ display:grid;
+ place-items:center;
+ background:radial-gradient(#205239,#06140f);
+ transition:opacity .8s;
+}
+#start.hide{opacity:0;pointer-events:none}
+.startbox{text-align:center;padding:25px}
+.startbox .star{
+ color:#ffda77;
+ font-size:65px;
+ text-shadow:0 0 30px gold;
+}
+.startbox h2{
+ color:#ffedc4;
+ font-size:clamp(28px,6vw,43px);
+ font-weight:normal;
+}
+.startbox p{line-height:1.8;color:#ddd}
+#enter{
+ padding:15px 25px;
+ border:1px solid gold;
+ background:#d5b56c;
+ color:#10251d;
+ border-radius:30px;
+ font-weight:bold;
+ cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="scene"></div>
+
+<header>
+ <small>UNA NAVIDAD PARA RECORDAR</small>
+ <h1>Familia Aima Lupa</h1>
+ <p>Un árbol, muchos recuerdos y un solo corazón ❤️</p>
+</header>
+
+<div class="hint">
+ ☝ Toca las esferas para leer las dedicatorias · Arrastra para girar
+</div>
+
+<div id="card">
+ <button id="close">×</button>
+ <div style="font-size:30px;color:#f5d78b">✧</div>
+ <h2 id="person"></h2>
+ <p id="message"></p>
+ <small>CON AMOR · FAMILIA AIMA LUPA</small>
+</div>
+
+<div id="start">
+ <div class="startbox">
+  <div class="star">✦</div>
+  <small style="color:#e8c979;letter-spacing:4px">UN REGALO PARA NUESTRA FAMILIA</small>
+  <h2>El árbol de los Aima Lupa</h2>
+  <p>En cada esfera vive un nombre,<br>una historia y un cariño que nos une.</p>
+  <button id="enter">✨ ENCENDER LA MAGIA</button>
+ </div>
+</div>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+ }
+}
+</script>
+
+<script type="module">
+
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+// ESCENA 3D
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x071b16);
+scene.fog=new THREE.FogExp2(0x071b16,.035);
+
+const camera=new THREE.PerspectiveCamera(
+ 42,innerWidth/innerHeight,.1,100
+);
+camera.position.set(0,3.1,10.8);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.25;
+
+document.querySelector('#scene').appendChild(renderer.domElement);
+
+// CONTROLES TÁCTILES
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=.055;
+controls.enablePan=false;
+controls.minDistance=7;
+controls.maxDistance=15;
+controls.minPolarAngle=.65;
+controls.maxPolarAngle=2.15;
+controls.target.set(0,2.5,0);
+controls.autoRotate=true;
+controls.autoRotateSpeed=.45;
+
+// ILUMINACIÓN
+scene.add(new THREE.HemisphereLight(0xe9f4ff,0x23321c,2));
+
+const light=new THREE.DirectionalLight(0xffe5ae,3.2);
+light.position.set(5,8,6);
+scene.add(light);
+
+// MATERIALES
+const green=new THREE.MeshStandardMaterial({
+ color:0x0c623d,roughness:.82
+});
+const green2=new THREE.MeshStandardMaterial({
+ color:0x124f34,roughness:.9
+});
+const gold=new THREE.MeshStandardMaterial({
+ color:0xe5bd58,
+ metalness:.75,
+ roughness:.22,
+ emissive:0x6b3e08,
+ emissiveIntensity:.22
+});
+const red=new THREE.MeshStandardMaterial({
+ color:0xb51f32,metalness:.45,roughness:.22
+});
+const blue=new THREE.MeshStandardMaterial({
+ color:0x2e80a0,metalness:.55,roughness:.2
+});
+const pearl=new THREE.MeshStandardMaterial({
+ color:0xf3e8ce,metalness:.35,roughness:.2
+});
+const trunk=new THREE.MeshStandardMaterial({color:0x704321});
+
+// ÁRBOL
+const tree=new THREE.Group();
+scene.add(tree);
+
+function makeCone(radius,height,y,material){
+ const cone=new THREE.Mesh(
+  new THREE.ConeGeometry(radius,height,9),
+  material
+ );
+ cone.position.y=y;
+ cone.rotation.y=.22;
+ tree.add(cone);
+}
+
+makeCone(2.25,2.8,1.45,green2);
+makeCone(1.9,2.5,2.35,green);
+makeCone(1.5,2.2,3.15,green2);
+makeCone(1.08,1.9,3.92,green);
+makeCone(.62,1.5,4.65,green2);
+
+// TRONCO
+const wood=new THREE.Mesh(
+ new THREE.CylinderGeometry(.25,.32,1.2,10),
+ trunk
+);
+wood.position.y=.15;
+tree.add(wood);
+
+// LUCES EN ESPIRAL
+const points=[];
+
+for(let i=0;i<=260;i++){
+ const t=i/260;
+ const y=.25+t*5.1;
+ const r=2.18*(1-t)+.12;
+ const a=t*Math.PI*12;
+
+ points.push(new THREE.Vector3(
+  Math.cos(a)*r,y,Math.sin(a)*r
+ ));
+}
+
+const curve=new THREE.CatmullRomCurve3(points);
+
+const wire=new THREE.Mesh(
+ new THREE.TubeGeometry(curve,500,.018,5,false),
+ gold
+);
+tree.add(wire);
+
+// BOMBILLAS
+const bulbs=[];
+
+for(let i=0;i<95;i++){
+ const t=i/95;
+ const y=.3+t*5;
+ const r=2.15*(1-t)+.13;
+ const a=t*Math.PI*12;
+
+ const bulb=new THREE.Mesh(
+  new THREE.SphereGeometry(.045,8,8),
+  new THREE.MeshBasicMaterial({
+   color:i%3===0?0xffd77c:
+         i%3===1?0xff6371:0x9be6c2
+  })
+ );
+
+ bulb.position.set(Math.cos(a)*r,y,Math.sin(a)*r);
+ tree.add(bulb);
+ bulbs.push(bulb);
+}
+
+// ESTRELLA DORADA
+const shape=new THREE.Shape();
+
+for(let i=0;i<10;i++){
+ const a=Math.PI/2+i*Math.PI/5;
+ const r=i%2===0?.62:.28;
+ const x=Math.cos(a)*r;
+ const y=Math.sin(a)*r;
+
+ if(i===0)shape.moveTo(x,y);
+ else shape.lineTo(x,y);
+}
+shape.closePath();
+
+const star=new THREE.Mesh(
+ new THREE.ExtrudeGeometry(shape,{
+  depth:.14,
+  bevelEnabled:true,
+  bevelSegments:3,
+  bevelSize:.055,
+  bevelThickness:.05
+ }),
+ new THREE.MeshStandardMaterial({
+  color:0xffd66f,
+  metalness:.7,
+  roughness:.18,
+  emissive:0xffa900,
+  emissiveIntensity:.8
+ })
+);
+
+star.position.set(0,5.55,0);
+tree.add(star);
+
+const starLight=new THREE.PointLight(0xffce69,15,5);
+starLight.position.set(0,5.7,.3);
+tree.add(starLight);
+
+// DEDICATORIAS FAMILIARES
+const dedications=[
+
+{
+ name:'Nicolás Aima Cruz',
+ msg:'Papá, gracias por tu esfuerzo, tus enseñanzas y por ser una raíz fuerte de esta familia. Que la vida te regale salud, paz y muchos momentos felices.',
+ color:red,angle:0,y:3.25,r:1.55
+},
+
+{
+ name:'Rosa Lupa Alegría',
+ msg:'Mamá, eres el corazón que nos reúne. Gracias por tu ternura, tus cuidados y ese amor que convierte cualquier lugar en nuestro hogar.',
+ color:pearl,angle:1.05,y:2.5,r:1.83
+},
+
+{
+ name:'Hilda',
+ msg:'Hilda, que nunca te falten motivos para sonreír. Gracias por ser parte de esta historia familiar. Que tus días estén llenos de amor y bendiciones.',
+ color:blue,angle:2.15,y:3.9,r:1.25
+},
+
+{
+ name:'Wilber',
+ msg:'Wilber, que cada nuevo camino te traiga oportunidades, alegría y fortaleza. La familia Aima Lupa siempre comparte contigo un lugar especial.',
+ color:gold,angle:3.05,y:2.05,r:1.92
+},
+
+{
+ name:'Freddy',
+ msg:'Freddy, que el cariño de la familia te acompañe siempre. Que tus esfuerzos den frutos y que nunca falten unión, salud y esperanza en tu hogar.',
+ color:red,angle:4.05,y:4.45,r:.95
+},
+
+{
+ name:'Rodrigo (hermano)',
+ msg:'Rodrigo, que la vida te sorprenda con aventuras hermosas, aprendizaje y muchas sonrisas. Tu familia te quiere y te acompaña.',
+ color:blue,angle:5.8,y:4.8,r:.72
+},
+
+{
+ name:'Rodrigo (hijo de Freddy)',
+ msg:'Rodrigo, que crezcas rodeado de cariño, alegría y sueños grandes. Eres una luz bonita dentro de nuestra familia.',
+ color:pearl,angle:5.1,y:1.35,r:1.55
+},
+
+{
+ name:'Eduardo (hijo de Hilda)',
+ msg:'Eduardo, que cada paso de tu camino esté acompañado de amor, salud y felicidad. Eres una bendición para nuestra familia.',
+ color:gold,angle:2.7,y:1.25,r:1.48
+}
+
+];
+
+// CREACIÓN DE ESFERAS
+const ornaments=[];
+const sphereGeometry=new THREE.SphereGeometry(.19,28,24);
+
+dedications.forEach(d=>{
+
+ const group=new THREE.Group();
+
+ const ball=new THREE.Mesh(sphereGeometry,d.color);
+ group.add(ball);
+
+ const cap=new THREE.Mesh(
+  new THREE.CylinderGeometry(.055,.07,.075,12),
+  gold
+ );
+ cap.position.y=.2;
+ group.add(cap);
+
+ const loop=new THREE.Mesh(
+  new THREE.TorusGeometry(.045,.012,6,12),
+  gold
+ );
+ loop.position.y=.26;
+ group.add(loop);
+
+ const x=Math.cos(d.angle)*d.r;
+ const z=Math.sin(d.angle)*d.r;
+
+ group.position.set(x,d.y,z);
+ tree.add(group);
+
+ group.userData=d;
+ ornaments.push(group);
+});
+
+// BASE NEVADA
+const base=new THREE.Mesh(
+ new THREE.CylinderGeometry(1.05,1.25,.22,48),
+ new THREE.MeshStandardMaterial({color:0xe6e1d2})
+);
+base.position.y=-.55;
+tree.add(base);
+
+// SUELO
+const floor=new THREE.Mesh(
+ new THREE.CircleGeometry(30,80),
+ new THREE.MeshStandardMaterial({color:0x0b2119})
+);
+floor.rotation.x=-Math.PI/2;
+floor.position.y=-.68;
+scene.add(floor);
+
+// NIEVE ANIMADA
+const snowGeometry=new THREE.BufferGeometry();
+const snowPositions=[];
+
+for(let i=0;i<450;i++){
+ snowPositions.push(
+  (Math.random()-.5)*18,
+  Math.random()*12-1,
+  (Math.random()-.5)*15
+ );
+}
+
+snowGeometry.setAttribute(
+ 'position',
+ new THREE.Float32BufferAttribute(snowPositions,3)
+);
+
+const snow=new THREE.Points(
+ snowGeometry,
+ new THREE.PointsMaterial({
+  color:0xfff4d7,
+  size:.035,
+  transparent:true,
+  opacity:.8
+ })
+);
+scene.add(snow);
+
+// SISTEMA PARA TOCAR ESFERAS
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+
+let downX=0;
+let downY=0;
+
+function showDedication(data){
+
+ document.querySelector('#person').textContent=data.name;
+ document.querySelector('#message').textContent=data.msg;
+
+ document.querySelector('#card').classList.add('show');
+
+ controls.autoRotate=false;
+}
+
+function closeDedication(){
+
+ document.querySelector('#card').classList.remove('show');
+ controls.autoRotate=true;
+}
+
+document.querySelector('#close').onclick=closeDedication;
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+ downX=e.clientX;
+ downY=e.clientY;
+});
+
+renderer.domElement.addEventListener('pointerup',e=>{
+
+ // Evitar abrir dedicatorías cuando el usuario está girando.
+ if(Math.hypot(e.clientX-downX,e.clientY-downY)>8)return;
+
+ pointer.x=e.clientX/innerWidth*2-1;
+ pointer.y=-(e.clientY/innerHeight)*2+1;
+
+ raycaster.setFromCamera(pointer,camera);
+
+ const hits=raycaster.intersectObjects(ornaments,true);
+
+ if(hits.length){
+
+  let obj=hits[0].object;
+
+  while(obj.parent&&!obj.userData.msg){
+   obj=obj.parent;
+  }
+
+  if(obj.userData.msg){
+   showDedication(obj.userData);
+  }
+ }
+
+});
+
+// PANTALLA DE BIENVENIDA
+document.querySelector('#enter').onclick=()=>{
+ document.querySelector('#start').classList.add('hide');
+};
+
+// AJUSTAR A CELULARES
+window.addEventListener('resize',()=>{
+
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+
+ renderer.setSize(innerWidth,innerHeight);
+
+});
+
+// ANIMACIÓN
+const clock=new THREE.Clock();
+
+function animate(){
+
+ requestAnimationFrame(animate);
+
+ const t=clock.getElapsedTime();
+
+ bulbs.forEach((b,i)=>{
+  b.scale.setScalar(.85+.18*Math.sin(t*2+i*.7));
+ });
+
+ star.rotation.y=.18*Math.sin(t*.7);
+ star.scale.setScalar(1+.045*Math.sin(t*2));
+
+ snow.rotation.y=t*.012;
+
+ const positions=snow.geometry.attributes.position;
+
+ for(let i=0;i<positions.count;i++){
+
+  let y=positions.getY(i)-.012;
+
+  if(y<-.8)y=10;
+
+  positions.setY(i,y);
+ }
+
+ positions.needsUpdate=true;
+
+ controls.update();
+ renderer.render(scene,camera);
+}
+
+animate();
+
+</script>
+</body>
+</html>
