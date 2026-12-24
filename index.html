@@ -2,627 +2,92 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Feliz Navidad - Familia Aima Lupa</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navidad en Familia Aima Lupa</title>
+  <link rel="stylesheet" href="styles.css">
 
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- overflow:hidden;
- background:#071421;
- color:white;
- font-family:Georgia,serif;
-}
-#scene{position:fixed;inset:0}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-
-.vignette{
- position:fixed;inset:0;pointer-events:none;
- background:radial-gradient(ellipse,transparent 30%,#0007 100%);
-}
-header{
- position:fixed;top:20px;left:10px;right:10px;
- text-align:center;pointer-events:none;
- text-shadow:0 2px 15px black;
-}
-.eyebrow{
- color:#f6d98a;font:11px Arial;
- letter-spacing:4px;text-transform:uppercase;
-}
-h1{
- color:#fff0c8;font-size:clamp(26px,5vw,46px);
- font-weight:normal;margin:8px 0;
-}
-.subtitle{font:12px Arial;color:#e6d9c0}
-
-.controls{
- position:fixed;bottom:18px;left:50%;
- transform:translateX(-50%);
- display:flex;gap:9px;width:max-content;
-}
-button{
- border:1px solid #d8bd79;
- background:#102a2be8;color:#fff0c8;
- padding:11px 16px;border-radius:30px;
- cursor:pointer;font-size:13px;
-}
-#hint{
- position:fixed;bottom:72px;left:10px;right:10px;
- text-align:center;font:12px Arial;color:#eee;
- text-shadow:0 2px 5px black;
- pointer-events:none;
-}
-#dedication{
- display:none;position:fixed;inset:0;
- place-items:center;padding:20px;
- background:#0009;backdrop-filter:blur(5px);
-}
-#dedication.show{display:grid}
-.letter{
- width:min(430px,100%);padding:28px;
- text-align:center;border:1px solid #d8bd79;
- border-radius:18px;
- background:linear-gradient(145deg,#153b36,#081521);
- box-shadow:0 15px 60px #000b;
-}
-.letter small{color:#e8c978;letter-spacing:3px}
-.letter h2{color:#fff0c8;font-weight:normal}
-.letter p{color:#eee3d0;line-height:1.7}
-@media(max-width:500px){
- button{padding:10px 12px;font-size:12px}
- .controls{bottom:13px}
-}
-</style>
+  <script type="module"
+    src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js">
+  </script>
 </head>
 
 <body>
-
-<div id="scene"></div>
-<div class="vignette"></div>
-
-<header>
- <div class="eyebrow">Una Navidad llena de amor</div>
- <h1>Familia Aima Lupa</h1>
- <div class="subtitle">
- Que la luz de esta Navidad nos mantenga siempre unidos
- </div>
-</header>
-
-<div id="hint">
- Arrastra para girar · Pellizca para acercar ·
- Toca una esfera para leer su dedicatoria
-</div>
-
-<div class="controls">
- <button id="musicBtn">♫ Reproducir música</button>
- <button id="resetBtn">⟲ Centrar árbol</button>
-</div>
-
-<audio id="music" src="navidad.mp3" loop preload="auto"></audio>
-
-<div id="dedication">
- <div class="letter">
-  <small>UN MENSAJE ESPECIAL</small>
-  <h2 id="person"></h2>
-  <p id="message"></p>
-  <button id="closeBtn">Cerrar</button>
- </div>
-</div>
-
-<script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
- }
-}
-</script>
-
-<script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-
-// ESCENA
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x071421);
-scene.fog=new THREE.FogExp2(0x071421,.035);
-
-const camera=new THREE.PerspectiveCamera(
- 42,innerWidth/innerHeight,.1,100
-);
-camera.position.set(0,4.8,11.8);
-
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-document.getElementById('scene').appendChild(renderer.domElement);
-
-const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;
-controls.dampingFactor=.055;
-controls.minDistance=6;
-controls.maxDistance=18;
-controls.maxPolarAngle=Math.PI*.49;
-controls.target.set(0,3.5,0);
-
-// ILUMINACIÓN
-scene.add(new THREE.HemisphereLight(0xc7ddff,0x17200f,1.8));
-
-const mainLight=new THREE.DirectionalLight(0xffe7bd,3.2);
-mainLight.position.set(-4,9,6);
-mainLight.castShadow=true;
-mainLight.shadow.mapSize.set(1024,1024);
-scene.add(mainLight);
-
-const blueLight=new THREE.PointLight(0x7eb8ff,38,18);
-blueLight.position.set(4,4,5);
-scene.add(blueLight);
-
-const warmLight=new THREE.PointLight(0xffb84d,55,15);
-warmLight.position.set(-3,2,-3);
-scene.add(warmLight);
-
-// SUELO
-const ground=new THREE.Mesh(
- new THREE.CircleGeometry(30,80),
- new THREE.MeshStandardMaterial({
-  color:0xdce7ed,roughness:.95
- })
-);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-.12;
-ground.receiveShadow=true;
-scene.add(ground);
-
-// BASE DEL ÁRBOL
-const base=new THREE.Mesh(
- new THREE.CylinderGeometry(.72,.85,.38,48),
- new THREE.MeshStandardMaterial({
-  color:0x5a321b,roughness:.85
- })
-);
-base.position.y=.12;
-base.castShadow=true;
-scene.add(base);
-
-// TRONCO
-const trunk=new THREE.Mesh(
- new THREE.CylinderGeometry(.17,.36,3.3,16),
- new THREE.MeshStandardMaterial({
-  color:0x55321f,roughness:1
- })
-);
-trunk.position.y=1.7;
-trunk.castShadow=true;
-scene.add(trunk);
-
-// RAMAS DEL ÁRBOL
-const tree=new THREE.Group();
-scene.add(tree);
-
-const greens=[
- 0x0b3928,0x125238,0x1b6240,0x082c22
-].map(color=>new THREE.MeshStandardMaterial({
- color,roughness:.9
-}));
-
-const twigGeometry=new THREE.ConeGeometry(.055,.72,5);
-const dummy=new THREE.Object3D();
-const instances=greens.map(material=>{
- const mesh=new THREE.InstancedMesh(
-  twigGeometry,material,500
- );
- mesh.castShadow=true;
- tree.add(mesh);
- return mesh;
-});
-
-const counts=[0,0,0,0];
-
-for(let i=0;i<1900;i++){
- const y=.55+Math.random()*6.35;
- const t=y/6.9;
- const radius=2.35*Math.pow(1-t,.88)+.08;
- const angle=Math.random()*Math.PI*2;
- const r=radius*(.58+Math.random()*.48);
-
- dummy.position.set(
-  Math.cos(angle)*r,
-  y,
-  Math.sin(angle)*r
- );
-
- dummy.rotation.set(
-  (Math.random()-.5)*.75,
-  angle,
-  (Math.random()-.5)*.75
- );
-
- const scale=.65+Math.random()*.8;
- dummy.scale.set(scale,scale,scale);
- dummy.updateMatrix();
-
- const index=i%4;
- instances[index].setMatrixAt(counts[index]++,dummy.matrix);
-}
-instances.forEach((mesh,i)=>{
- mesh.count=counts[i];
- mesh.instanceMatrix.needsUpdate=true;
-});
-
-// RAMAS PRINCIPALES
-const branchMaterial=new THREE.MeshStandardMaterial({
- color:0x164b31,roughness:.95
-});
-
-for(let i=0;i<46;i++){
- const y=.8+i*.132;
- const t=y/7;
- const len=2.2*(1-t)+.12;
- const angle=i*2.399;
-
- const branch=new THREE.Mesh(
-  new THREE.CylinderGeometry(.025,.075,len,6),
-  branchMaterial
- );
-
- branch.position.set(
-  Math.cos(angle)*len*.43,
-  y,
-  Math.sin(angle)*len*.43
- );
-
- branch.rotation.z=Math.cos(angle)*-.95;
- branch.rotation.x=Math.sin(angle)*.95;
- branch.castShadow=true;
- tree.add(branch);
-}
-
-// NIEVE SOBRE LAS RAMAS
-const snowGeometry=new THREE.SphereGeometry(.045,5,5);
-const snowMaterial=new THREE.MeshStandardMaterial({
- color:0xf0f6fa,roughness:.55
-});
-
-for(let i=0;i<270;i++){
- const y=.65+Math.random()*6.3;
- const t=y/7;
- const r=2.25*Math.pow(1-t,.9)*(.65+Math.random()*.4);
- const angle=Math.random()*Math.PI*2;
-
- const snow=new THREE.Mesh(snowGeometry,snowMaterial);
- snow.position.set(Math.cos(angle)*r,y,Math.sin(angle)*r);
- snow.scale.set(1.4,.45,1.1);
- tree.add(snow);
-}
-
-// LUCES NAVIDEÑAS
-const lightColors=[
- 0xffd36b,0xff4b4b,0x70dfff,0xfff1cf
-];
-
-const bulbGeometry=new THREE.SphereGeometry(.065,10,10);
-const bulbs=[];
-
-for(let i=0;i<115;i++){
- const t=i/114;
- const y=.7+t*6.25;
- const angle=t*Math.PI*9;
- const r=2.18*(1-t)+.12;
-
- const material=new THREE.MeshStandardMaterial({
-  color:lightColors[i%4],
-  emissive:lightColors[i%4],
-  emissiveIntensity:2.6,
-  roughness:.25
- });
-
- const bulb=new THREE.Mesh(bulbGeometry,material);
- bulb.position.set(
-  Math.cos(angle)*r,
-  y,
-  Math.sin(angle)*r
- );
- tree.add(bulb);
- bulbs.push(bulb);
-}
-
-// DEDICATORIAS FAMILIARES
-const dedications=[
- {
-  name:'Nicolás Aima Cruz',
-  text:'Gracias por tu esfuerzo, tu cariño y por ser una guía para nuestra familia. Que esta Navidad te regale salud, paz y muchas alegrías.'
- },
- {
-  name:'Rosa Lupa Alegría',
-  text:'Tu amor hace que nuestro hogar sea especial. Que nunca te falten motivos para sonreír y que recibas todo el cariño que entregas.'
- },
- {
-  name:'Hilda',
-  text:'Que esta Navidad llene tu corazón de esperanza, unión y bendiciones. Gracias por ser una parte importante de esta hermosa familia.'
- },
- {
-  name:'Wilber',
-  text:'Que cada nuevo día llegue con oportunidades, salud y felicidad. ¡Que la alegría de esta Navidad te acompañe siempre!'
- },
- {
-  name:'Freddy',
-  text:'Que la paz, la fuerza y el amor estén contigo. Que sigamos compartiendo muchos momentos felices como familia.'
- },
- {
-  name:'Rodrigo (hermano)',
-  text:'Que tus sueños sigan creciendo y que nunca te falten alegría, salud y personas que te quieran. ¡Feliz Navidad!'
- },
- {
-  name:'Rodrigo (hijo de Freddy)',
-  text:'Que tu camino esté lleno de juegos, aprendizajes, sonrisas y sueños bonitos. ¡Eres una alegría para la familia!'
- },
- {
-  name:'Eduardo (hijo de Hilda)',
-  text:'Que la magia de la Navidad ilumine tus días y que crezcas rodeado de amor, alegría y muchas bendiciones.'
- }
-];
-
-const colors=[
- 0xc92735,0xd9ad45,0x1e75a5,0xd9d7cf,
- 0x9c234b,0x1f8b61,0xe2a13b,0x9d6ac5
-];
-
-const clickable=[];
-
-dedications.forEach((data,i)=>{
- const y=1.05+(i%4)*1.42+(i>3?.35:0);
- const angle=i*2.4+.45;
- const r=2.12*(1-y/7)+.22;
-
- const group=new THREE.Group();
-
- const ball=new THREE.Mesh(
-  new THREE.SphereGeometry(.19,24,24),
-  new THREE.MeshPhysicalMaterial({
-   color:colors[i],
-   metalness:.58,
-   roughness:.18,
-   clearcoat:1,
-   clearcoatRoughness:.08
-  })
- );
- ball.castShadow=true;
- group.add(ball);
-
- const cap=new THREE.Mesh(
-  new THREE.CylinderGeometry(.055,.07,.075,12),
-  new THREE.MeshStandardMaterial({
-   color:0xd8bd7a,
-   metalness:.85,
-   roughness:.25
-  })
- );
- cap.position.y=.205;
- group.add(cap);
-
- group.position.set(
-  Math.cos(angle)*r,
-  y,
-  Math.sin(angle)*r
- );
-
- group.userData.dedication=data;
- tree.add(group);
- clickable.push(group);
-});
-
-// ESTRELLA DORADA
-function createStar(){
- const shape=new THREE.Shape();
-
- for(let i=0;i<10;i++){
-  const r=i%2===0?.55:.24;
-  const a=i*Math.PI/5-Math.PI/2;
-  const x=Math.cos(a)*r;
-  const y=Math.sin(a)*r;
-
-  if(i===0)shape.moveTo(x,y);
-  else shape.lineTo(x,y);
- }
-
- shape.closePath();
-
- const geometry=new THREE.ExtrudeGeometry(shape,{
-  depth:.12,
-  bevelEnabled:true,
-  bevelSegments:3,
-  bevelSize:.045,
-  bevelThickness:.04
- });
-
- const material=new THREE.MeshStandardMaterial({
-  color:0xffd36b,
-  metalness:.78,
-  roughness:.18,
-  emissive:0xffa900,
-  emissiveIntensity:1.1
- });
-
- const star=new THREE.Mesh(geometry,material);
- star.position.set(0,7.15,0);
- star.castShadow=true;
- scene.add(star);
-
- const glow=new THREE.PointLight(0xffd16b,65,7);
- glow.position.set(0,7.3,0);
- scene.add(glow);
-}
-createStar();
-
-// NIEVE CAYENDO
-const snowCount=900;
-const positions=new Float32Array(snowCount*3);
-const speeds=[];
-
-for(let i=0;i<snowCount;i++){
- positions[i*3]=(Math.random()-.5)*20;
- positions[i*3+1]=Math.random()*12;
- positions[i*3+2]=(Math.random()-.5)*16;
- speeds.push(.4+Math.random()*1.3);
-}
-
-const fallingGeometry=new THREE.BufferGeometry();
-fallingGeometry.setAttribute(
- 'position',
- new THREE.BufferAttribute(positions,3)
-);
-
-const fallingSnow=new THREE.Points(
- fallingGeometry,
- new THREE.PointsMaterial({
-  color:0xffffff,size:.045,
-  transparent:true,opacity:.8
- })
-);
-scene.add(fallingSnow);
-
-// ESTRELLAS DEL CIELO
-const skyPositions=[];
-
-for(let i=0;i<300;i++){
- skyPositions.push(
-  (Math.random()-.5)*30,
-  Math.random()*16-1,
-  (Math.random()-.5)*25-8
- );
-}
-
-const skyGeometry=new THREE.BufferGeometry();
-skyGeometry.setAttribute(
- 'position',
- new THREE.Float32BufferAttribute(skyPositions,3)
-);
-
-scene.add(new THREE.Points(
- skyGeometry,
- new THREE.PointsMaterial({
-  color:0xc7d9ed,size:.025,
-  transparent:true,opacity:.6
- })
-));
-
-// DETECTAR TOQUES EN LAS ESFERAS
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
-
-renderer.domElement.addEventListener('click',event=>{
- pointer.x=(event.clientX/innerWidth)*2-1;
- pointer.y=-(event.clientY/innerHeight)*2+1;
-
- raycaster.setFromCamera(pointer,camera);
-
- const hits=raycaster.intersectObjects(clickable,true);
-
- if(hits.length){
-  let object=hits[0].object;
-
-  while(object&&!object.userData.dedication){
-   object=object.parent;
-  }
-
-  if(object?.userData.dedication){
-   document.getElementById('person').textContent=
-    object.userData.dedication.name;
-
-   document.getElementById('message').textContent=
-    object.userData.dedication.text;
-
-   document.getElementById('dedication').classList.add('show');
-  }
- }
-});
-
-// CERRAR DEDICATORIA
-document.getElementById('closeBtn').onclick=()=>{
- document.getElementById('dedication').classList.remove('show');
-};
-
-document.getElementById('dedication').addEventListener('click',e=>{
- if(e.target.id==='dedication'){
-  e.currentTarget.classList.remove('show');
- }
-});
-
-// MÚSICA NAVIDEÑA
-const audio=document.getElementById('music');
-const musicBtn=document.getElementById('musicBtn');
-
-musicBtn.onclick=async()=>{
- try{
-  if(audio.paused){
-   await audio.play();
-   musicBtn.textContent='♫ Pausar música';
-  }else{
-   audio.pause();
-   musicBtn.textContent='♫ Reproducir música';
-  }
- }catch(error){
-  alert('No se pudo reproducir la música. Revisa que navidad.mp3 esté junto a index.html.');
- }
-};
-
-// CENTRAR ÁRBOL
-document.getElementById('resetBtn').onclick=()=>{
- camera.position.set(0,4.8,11.8);
- controls.target.set(0,3.5,0);
- controls.update();
-};
-
-// ANIMACIÓN
-const clock=new THREE.Clock();
-
-function animate(){
- requestAnimationFrame(animate);
-
- const dt=clock.getDelta();
- const time=clock.elapsedTime;
-
- controls.update();
-
- bulbs.forEach((bulb,i)=>{
-  bulb.material.emissiveIntensity=
-   1.7+Math.sin(time*3+i*.7)*1.1;
- });
-
- const p=fallingGeometry.attributes.position.array;
-
- for(let i=0;i<snowCount;i++){
-  p[i*3+1]-=speeds[i]*dt;
-
-  if(p[i*3+1]<-.3){
-   p[i*3+1]=12;
-   p[i*3]=(Math.random()-.5)*20;
-  }
- }
-
- fallingGeometry.attributes.position.needsUpdate=true;
-
- renderer.render(scene,camera);
-}
-
-animate();
-
-// ADAPTACIÓN A CELULARES
-addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
-
- renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-});
-</script>
+  <div class="snow" id="snow"></div>
+
+  <header class="hero">
+    <p class="eyebrow">UNA NAVIDAD LLENA DE AMOR</p>
+    <h1>Familia Aima Lupa</h1>
+    <p class="subtitle">La magia de la Navidad vive en nuestra familia</p>
+  </header>
+
+  <main>
+    <section class="tree-section">
+      <div class="tree-glow"></div>
+
+      <model-viewer
+        id="tree"
+        src="./models/arbol.glb"
+        alt="Árbol de Navidad de la familia Aima Lupa"
+        camera-controls
+        touch-action="pan-y"
+        auto-rotate
+        auto-rotate-delay="2500"
+        rotation-per-second="12deg"
+        shadow-intensity="1.2"
+        exposure="1.15"
+        environment-image="neutral"
+        interaction-prompt="auto"
+        camera-orbit="35deg 70deg 3.5m"
+        min-camera-orbit="auto auto 1.5m"
+        max-camera-orbit="auto auto 8m">
+
+        <div class="loading" slot="progress-bar">
+          Preparando la magia de Navidad...
+        </div>
+      </model-viewer>
+
+      <div class="tree-error" id="treeError">
+        No se pudo cargar el árbol. Comprueba que exista
+        el archivo models/arbol.glb.
+      </div>
+    </section>
+
+    <section class="family">
+      <p class="eyebrow">NUESTRO MAYOR REGALO</p>
+      <h2>Un árbol, muchas historias ❤️</h2>
+      <p class="family-text">
+        Cada esfera representa a alguien especial.
+        Toca un nombre y descubre su mensaje.
+      </p>
+
+      <div class="family-grid" id="familyGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Hecho con amor para nuestra familia ❤️</p>
+    <p class="footer-small">Familia Aima Lupa · Navidad 2026</p>
+  </footer>
+
+  <div class="controls">
+    <button id="musicButton">♫ Reproducir música</button>
+    <button id="resetButton">⟳ Centrar árbol</button>
+  </div>
+
+  <audio id="music" src="navidad.mp3" loop></audio>
+
+  <div class="modal" id="messageModal">
+    <div class="modal-content">
+      <button class="close" id="closeModal">×</button>
+      <div class="modal-star">✦</div>
+      <p class="eyebrow">CON TODO NUESTRO CARIÑO</p>
+      <h2 id="personName"></h2>
+      <p id="personMessage"></p>
+      <div class="modal-heart">❤️</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
